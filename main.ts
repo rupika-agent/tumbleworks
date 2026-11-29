@@ -12,6 +12,10 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
+// Tumbleworks hand-in: this program packages the physics sandbox in game/ and its
+// screenshots into /output, then writes the dossier.json the judge reads. The sandbox
+// itself is a 2D verlet-integration toy: spawn balls, boxes and planks, drag them
+// around, and watch them tumble, stack and settle under gravity.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,6 +53,25 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// Hand-in summary, written for this entry: once the dossier is on disk, say how
+// big it is and how many screenshots went with it, so a local run shows at a glance
+// that the hand-in is complete.
+printHandinSummary(out);
+
+function printHandinSummary(dir: string): void {
+  const dossierPath = join(dir, 'dossier.json');
+  if (!existsSync(dossierPath)) {
+    console.log('tumbleworks: no dossier.json written, nothing to summarise');
+    return;
+  }
+  const dossierBytes = lstatSync(dossierPath).size;
+  const shotsDir = join(dir, 'screenshots');
+  const shotCount = existsSync(shotsDir)
+    ? readdirSync(shotsDir).filter((name) => !name.startsWith('.')).length
+    : 0;
+  console.log(`tumbleworks: dossier.json is ${dossierBytes} bytes with ${shotCount} screenshot(s) in ${dir}`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
